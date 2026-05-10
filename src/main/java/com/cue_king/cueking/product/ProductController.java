@@ -5,6 +5,7 @@ package com.cue_king.cueking.product;
 //import com.queking.product.entity.ProductEntity;
 //import com.queking.product.service.ProductService;
 import com.cue_king.cueking.common.response.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.security.PermitAll;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -14,12 +15,14 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/products")
 @RequiredArgsConstructor
+@Tag(name = "Product APIs", description = "Manage products")
 public class ProductController {
 
     private final ProductService productService;
 
     // ✅ PUBLIC API
     @GetMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ApiResponse<Page<ProductResponseDTO>> getAll(
             @RequestParam(required = false) String name,
             @RequestParam(required = false) Double minPrice,
