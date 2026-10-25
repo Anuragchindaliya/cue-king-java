@@ -19,11 +19,9 @@ public class AuthController {
     @PostMapping("/login")
     public ApiResponse<LoginResponse> login(@RequestBody LoginRequest request) {
 
-        String token = authService.login(request.getUsername(), request.getPassword());
-
         return ApiResponse.<LoginResponse>builder()
                 .success(true)
-                .data(new LoginResponse(token))
+                .data(authService.login(request))
                 .message("Login successful")
                 .build();
     }

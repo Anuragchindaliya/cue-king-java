@@ -1,6 +1,8 @@
 package com.cue_king.cueking.auth.service;
 
 
+import com.cue_king.cueking.auth.dto.LoginRequest;
+import com.cue_king.cueking.auth.dto.LoginResponse;
 import com.cue_king.cueking.auth.dto.RegisterRequest;
 import com.cue_king.cueking.auth.dto.UserResponse;
 import com.cue_king.cueking.auth.entity.Role;
@@ -55,13 +57,23 @@ public class AuthService {
 
     private final JwtUtil jwtUtil;
 
-    public String login(String username, String password) {
+    public LoginResponse login(LoginRequest request) {
 
-        // Dummy validation (replace later with DB)
-        if ("admin".equals(username) && "admin123".equals(password)) {
-            return jwtUtil.generateToken(username);
+        // find user
+        UserEntity user = userRepository.findByEmail(request.getEmail())
+                .orElseThrow(() -> new CustomException("AUTH_404", "User not found"));
+
+        // verify password
+        if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
+            throw new CustomException("AUTH_401", "Invalid credentials");
         }
 
-        throw new RuntimeException("Invalid credentials");
+        // generate JWT
+        String token = jwtUtil.generateToken(
+                user.getEmail(),
+                user.getRole().name()
+        );
+
+        return new LoginResponse(token);
     }
 }
